@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração</title>
+    <style>
+        :root {
+            --bg: #030712;
+            --border: rgba(112, 151, 229, 0.18);
+            --text: #f5f7fb;
+            --muted: #9da7bb;
+            --accent: #90b8ff;
+            --shadow: 0 24px 70px -36px rgba(0,0,0,0.9);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top, rgba(47, 92, 170, 0.2), transparent 24%),
+                linear-gradient(180deg, #01040d, #030712 30%, #01040d);
+        }
+
+        .shell {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .topbar p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-tag {
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: rgba(255, 103, 103, 0.18);
+            color: #ff9b9b;
+        }
+
+        .status-tag.active {
+            background: rgba(76, 175, 80, 0.16);
+            color: #9df3a2;
+        }
+
+        .panel {
+            border-radius: 24px;
+            background: rgba(7, 12, 24, 0.78);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .panel-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(112, 151, 229, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-header h2, .panel-header h3 {
+            margin: 0;
+        }
+
+        .panel-body {
+            padding: 18px 20px;
+        }
+
+        .auth-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .auth-form input, .auth-form button, .link-btn {
+            border-radius: 999px;
+            border: 1px solid rgba(147, 173, 223, 0.24);
+            background: rgba(2, 6, 15, 0.72);
+            color: #f5f7fb;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+        }
+
+        .auth-form input {
+            min-width: 220px;
+        }
+
+        .auth-form button {
+            cursor: pointer;
+            font-weight: 800;
+            background: linear-gradient(180deg, #91b6ff, #6f95f2);
+            color: #02070f;
+            border-color: transparent;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            color: var(--muted);
+            min-height: 1.3em;
+        }
+
+        .dashboard {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .dashboard.show {
+            display: grid;
+        }
+
+        .section-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .entry-card {
+            border-radius: 18px;
+            border: 1px solid rgba(112, 151, 229, 0.16);
+            background: rgba(4, 8, 16, 0.82);
+            padding: 14px;
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .people-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .people-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .people-form input,
+        .people-form textarea,
+        .people-form button {
+            border-radius: 12px;
+            border: 1px solid rgba(147, 173, 223, 0.24);
+            background: rgba(2, 6, 15, 0.72);
+            color: var(--text);
+            padding: 12px 12px;
+            font-size: 0.95rem;
+        }
+
+        .people-form textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .people-form button {
+            cursor: pointer;
+            font-weight: 800;
+            background: linear-gradient(180deg, #91b6ff, #6f95f2);
+            color: #02070f;
+            border-color: transparent;
+        }
+
+        .entry-card h4 {
+            margin: 0 0 4px;
+            font-size: 1rem;
+        }
+
+        .entry-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .entry-meta {
+            color: var(--accent);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .danger-btn {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 138, 128, 0.42);
+            background: rgba(255, 138, 128, 0.16);
+            color: #ffd7d2;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .empty-state {
+            margin: 0;
+            color: var(--muted);
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: rgba(255,255,255,0.04);
+        }
+
+        @media (max-width: 800px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="topbar">
+            <div>
+                <h1>Administração</h1>
+                <p>Gerencie publicações, pessoas e o conteúdo do blog.</p>
+            </div>
+            <div class="status-row">
+                <span class="status-tag" id="statusTag">bloqueado</span>
+                <a class="link-btn" href="index.html">Voltar ao site</a>
+            </div>
+        </section>
+
+        <section class="panel" id="authPanel">
+            <div class="panel-header">
+                <div>
+                    <h2>Acesso administrativo</h2>
+                    <p class="feedback" id="authNote" style="margin: 6px 0 0;">Digite a senha para liberar o painel.</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <form class="auth-form" id="adminAuthForm">
+                    <input type="password" id="adminPasswordInput" placeholder="Senha de acesso" aria-label="Senha de acesso" required>
+                    <button type="submit">Entrar</button>
+                </form>
+                <div class="feedback" id="authFeedback"></div>
+            </div>
+        </section>
+
+        <section class="dashboard" id="dashboard">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Publicações</h3>
+                        <p class="feedback" style="margin: 6px 0 0;">Remova relatos publicados no site.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="section-list" id="storiesManager"></div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Pessoas</h3>
+                        <p class="feedback" style="margin: 6px 0 0;">Cadastre novos destaques e remova os existentes.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <form class="people-form" id="peopleForm">
+                        <label>
+                            Nome
+                            <input type="text" name="nome" placeholder="Ex: Camila" required>
+                        </label>
+                        <label>
+                            Área
+                            <input type="text" name="area" placeholder="Ex: Cientista de dados" required>
+                        </label>
+                        <label>
+                            Sonho de futuro
+                            <textarea name="sonho" placeholder="Descreva o sonho ou projeto dessa pessoa" required></textarea>
+                        </label>
+                        <button type="submit">Adicionar pessoa em destaque</button>
+                    </form>
+                    <p class="feedback" id="peopleFeedback"></p>
+                    <div class="section-list" id="peopleManager"></div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        const adminPassword = 'sonhar2026';
+        const storiesKey = 'o-direito-de-sonhar-publicacoes';
+        const peopleKey = 'o-direito-de-sonhar-pessoas';
+
+        const statusTag = document.getElementById('statusTag');
+        const authForm = document.getElementById('adminAuthForm');
+        const authFeedback = document.getElementById('authFeedback');
+        const dashboard = document.getElementById('dashboard');
+        const storiesManager = document.getElementById('storiesManager');
+        const peopleManager = document.getElementById('peopleManager');
+        const peopleForm = document.getElementById('peopleForm');
+        const peopleFeedback = document.getElementById('peopleFeedback');
+
+        function getStoredStories() {
+            try {
+                const raw = localStorage.getItem(storiesKey);
+                return raw ? JSON.parse(raw) : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function setStoredStories(items) {
+            localStorage.setItem(storiesKey, JSON.stringify(items));
+        }
+
+        function getStoredPeople() {
+            try {
+                const raw = localStorage.getItem(peopleKey);
+                return raw ? JSON.parse(raw) : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function setStoredPeople(items) {
+            localStorage.setItem(peopleKey, JSON.stringify(items));
+        }
+
+        function renderStories() {
+            const stories = getStoredStories();
+            storiesManager.innerHTML = '';
+
+            if (!stories.length) {
+                storiesManager.innerHTML = '<p class="empty-state">Nenhuma publicação encontrada ainda.</p>';
+                return;
+            }
+
+            stories.forEach((story) => {
+                const card = document.createElement('article');
+                card.className = 'entry-card';
+                card.innerHTML = `
+                    <div>
+                        <span class="entry-meta">${story.perfil || 'publicação'}</span>
+                        <h4>${story.titulo || 'Relato sem título'}</h4>
+                        <p>${story.texto || 'Sem texto disponível.'}</p>
+                        <p style="margin-top: 8px; color: #d4e3ff;">${story.nome || 'Anônimo'} • ${story.data || 'sem data'}</p>
+                    </div>
+                    <button class="danger-btn" type="button" data-delete-id="${story.id}">Excluir</button>
+                `;
+                storiesManager.appendChild(card);
+            });
+        }
+
+        function renderPeople() {
+            const people = getStoredPeople();
+            peopleManager.innerHTML = '';
+
+            if (!people.length) {
+                peopleManager.innerHTML = '<p class="empty-state">Nenhuma pessoa destaque cadastrada.</p>';
+                return;
+            }
+
+            people.forEach((person) => {
+                const description = person.sonho || person.texto || 'Sem descrição.';
+                const card = document.createElement('article');
+                card.className = 'entry-card';
+                card.innerHTML = `
+                    <div>
+                        <span class="entry-meta">${person.area || 'perfil'}</span>
+                        <h4>${person.nome || 'Pessoa sem nome'}</h4>
+                        <p>${description}</p>
+                    </div>
+                    <button class="danger-btn" type="button" data-delete-person="${person.id}">Excluir</button>
+                `;
+                peopleManager.appendChild(card);
+            });
+        }
+
+        function refreshDashboard() {
+            renderStories();
+            renderPeople();
+        }
+
+        authForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            if (document.getElementById('adminPasswordInput').value === adminPassword) {
+                statusTag.textContent = 'ativo';
+                statusTag.classList.add('active');
+                dashboard.classList.add('show');
+                authFeedback.textContent = 'Painel administrativo liberado.';
+                refreshDashboard();
+            } else {
+                statusTag.textContent = 'bloqueado';
+                statusTag.classList.remove('active');
+                dashboard.classList.remove('show');
+                authFeedback.textContent = 'Senha incorreta. Tente novamente.';
+            }
+
+            authForm.reset();
+        });
+
+        storiesManager.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-delete-id]');
+            if (!button) return;
+
+            const storyId = button.getAttribute('data-delete-id');
+            const stories = getStoredStories().filter((item) => item.id !== storyId);
+            setStoredStories(stories);
+            refreshDashboard();
+            authFeedback.textContent = 'Publicação removida com sucesso.';
+        });
+
+        peopleForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(peopleForm);
+            const nome = formData.get('nome').toString().trim();
+            const area = formData.get('area').toString().trim();
+            const sonho = formData.get('sonho').toString().trim();
+
+            if (!nome || !area || !sonho) return;
+
+            const person = {
+                id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+                nome,
+                area,
+                sonho,
+                tag: area.toLowerCase().replace(/\s+/g, '-')
+            };
+
+            const people = getStoredPeople();
+            people.unshift(person);
+            setStoredPeople(people);
+            refreshDashboard();
+            peopleForm.reset();
+            peopleFeedback.textContent = 'Pessoa em destaque adicionada com sucesso.';
+            peopleFeedback.classList.add('visible');
+        });
+
+        peopleManager.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-delete-person]');
+            if (!button) return;
+
+            const personId = button.getAttribute('data-delete-person');
+            const people = getStoredPeople().filter((item) => item.id !== personId);
+            setStoredPeople(people);
+            refreshDashboard();
+            peopleFeedback.textContent = 'Pessoa em destaque removida com sucesso.';
+            peopleFeedback.classList.add('visible');
+        });
+
+        refreshDashboard();
+    </script>
+</body>
+</html>
